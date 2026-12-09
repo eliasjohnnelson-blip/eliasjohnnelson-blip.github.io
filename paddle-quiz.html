@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paddle Fit Quiz | NNelly Paddle Lab</title>
+<meta name="description" content="Which pickleball paddle fits you? Answer eight questions and get a full paddle spec: shape, core, weight, surface, grip and handle.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ======================= STYLES (all in this one file) ======================= -->
+<style>
+  :root{
+    --bg:#0e0e10; --panel:#17171a; --panel-2:#1e1e22; --line:#2a2a30;
+    --text:#ececee; --muted:#9a9aa3; --blue:#2f6bff; --blue-2:#5b8cff;
+    --gold:#c9a44c; --gold-2:#e3c578;
+    --display:'Anton',Impact,'Arial Narrow',sans-serif;
+    --body:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(47,107,255,.18), transparent 60%),
+      radial-gradient(700px 400px at -10% 110%, rgba(201,164,76,.10), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:var(--body); min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--blue-2)}
+  button{font-family:inherit}
+
+  /* Top bar */
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 5%;border-bottom:1px solid var(--line);background:rgba(10,10,12,.8);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+  .logo{font-family:var(--display);font-size:1.35rem;letter-spacing:.04em;color:#fff;text-decoration:none}
+  .logo span{color:var(--gold)}
+  .logo small{font-family:var(--body);font-size:.7rem;font-weight:700;letter-spacing:.2em;color:var(--muted);margin-left:.6rem;vertical-align:middle}
+  .bar nav a{color:#cfcfd6;text-decoration:none;font-weight:600;font-size:.9rem;margin-left:1.2rem}
+  .bar nav a:hover{color:var(--gold)}
+
+  /* Layout */
+  .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:2rem;padding:2.5rem 5% 4rem;max-width:1320px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2.25rem}
+  .eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.2em;font-size:.75rem;font-weight:800;margin:0 0 .8rem}
+  h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:#fff;margin:0 0 .6rem;line-height:1}
+  h1{font-size:clamp(2.6rem,6vw,4.6rem)}
+  h2{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.08}
+  p{line-height:1.65}
+  .muted{color:var(--muted)}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:.5rem;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;padding:.85rem 1.5rem;border-radius:999px;cursor:pointer;font-size:1rem;text-decoration:none;transition:.2s}
+  .btn:hover{background:var(--gold);border-color:var(--gold);color:#111}
+  .btn.ghost{background:transparent;border-color:#3a3a42;color:#e8e8ec}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold);background:transparent}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#111}
+  .btn.gold:hover{background:#fff;border-color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+
+  /* Intro */
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0 2rem}
+  .chip{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:.4rem .85rem;font-size:.85rem;font-weight:600;color:#d8d8de}
+  .chip b{color:var(--gold)}
+
+  /* Progress */
+  .progress-top{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:.6rem}
+  .track{height:6px;background:#26262c;border-radius:99px;overflow:hidden;margin-bottom:2rem}
+  .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:99px;transition:width .45s ease}
+
+  /* Question + options */
+  .q-hint{color:var(--muted);margin:.2rem 0 1.5rem}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  .opt{display:flex;gap:.9rem;align-items:flex-start;text-align:left;background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;padding:1.05rem 1.1rem;color:var(--text);cursor:pointer;transition:border-color .2s,transform .15s,background .2s}
+  .opt:hover{border-color:var(--blue);transform:translateY(-2px)}
+  .opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .opt.selected{border-color:var(--gold);background:#24211a}
+  .opt .key{flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#2a2a31;color:var(--gold);font-weight:800;font-size:.85rem}
+  .opt.selected .key{background:var(--gold);color:#111}
+  .opt .t{font-weight:700;font-size:1rem;display:block}
+  .opt .d{color:var(--muted);font-size:.88rem;display:block;margin-top:.15rem}
+  .q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.75rem;gap:1rem;flex-wrap:wrap}
+  .kbd{font-size:.78rem;color:var(--muted)}
+  .kbd b{border:1px solid #3a3a42;border-radius:5px;padding:.05rem .4rem;color:#d8d8de;font-weight:600}
+  .slide-in{animation:slideIn .38s ease both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+  /* Analyzing */
+  .analyzing{text-align:center;padding:3rem 0}
+  .scanner{width:100%;max-width:340px;height:8px;margin:1.5rem auto;background:#26262c;border-radius:99px;overflow:hidden;position:relative}
+  .scanner::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:scan 1s linear infinite}
+  @keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+  .log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;color:var(--blue-2);min-height:1.4em}
+
+  /* Result */
+  .result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+  .match{background:var(--gold);color:#111;font-weight:800;border-radius:999px;padding:.45rem 1rem;font-size:.9rem;white-space:nowrap}
+  .tagline{font-size:1.15rem;color:#d8d8de;margin:.2rem 0 1.6rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .spec{width:100%;border-collapse:collapse;font-size:.93rem}
+  .spec th{text-align:left;color:var(--muted);font-weight:600;padding:.6rem .5rem .6rem 0;border-bottom:1px solid var(--line);width:38%;vertical-align:top}
+  .spec td{padding:.6rem 0;border-bottom:1px solid var(--line);font-weight:600}
+  .rating{margin-bottom:.75rem}
+  .rating .row{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-bottom:.3rem;color:#d8d8de}
+  .rating .row span:last-child{color:var(--gold)}
+  .meter{height:8px;background:#26262c;border-radius:99px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue-2));border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .why{margin:1.6rem 0 0;padding:1.3rem 1.4rem;background:var(--panel-2);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px}
+  .why h3{font-size:1.25rem;margin-bottom:.6rem}
+  .why ul{margin:0;padding-left:1.1rem}
+  .why li{margin-bottom:.45rem;line-height:1.55}
+  .note{font-size:.88rem;color:#d9c48c;background:#221e14;border:1px solid #3c3320;border-radius:10px;padding:.8rem 1rem;margin-top:1rem}
+  .runner{margin-top:1rem;font-size:.92rem;color:var(--muted)}
+  .runner b{color:#fff}
+  .actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem}
+  .fine{font-size:.78rem;color:#7d7d86;margin-top:1.4rem}
+
+  /* Preview panel */
+  .preview{position:sticky;top:88px;align-self:start}
+  .preview .card{padding:1.6rem;text-align:center}
+  .stage{position:relative;background:radial-gradient(circle at 50% 40%,#23232a 0%,#141417 70%);border:1px solid var(--line);border-radius:12px;padding:1rem 0 .6rem;margin-bottom:1.1rem;overflow:hidden}
+  .stage::before{content:"";position:absolute;left:50%;bottom:10px;width:120px;height:14px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%)}
+  #paddle{width:100%;max-width:230px;height:auto;display:block;margin:0 auto}
+  #paddle .face-g{transform-box:view-box;transform-origin:120px 304px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  #paddle .handle-g{transform-box:view-box;transform-origin:120px 304px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  #paddle stop{transition:stop-color .6s ease}
+  #paddle .edge{transition:stroke .6s ease}
+  .stage.glow{animation:glow 1.6s ease 1}
+  @keyframes glow{0%{box-shadow:0 0 0 rgba(201,164,76,0)}40%{box-shadow:0 0 40px rgba(201,164,76,.45)}100%{box-shadow:0 0 0 rgba(201,164,76,0)}}
+  .lean{font-size:.82rem;color:var(--muted);margin-bottom:.25rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+  .lean-name{font-family:var(--display);font-size:1.5rem;color:#fff;text-transform:uppercase;margin-bottom:1rem;min-height:1.6rem}
+  .traits{text-align:left}
+  .trait{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:.6rem;margin-bottom:.5rem;font-size:.8rem;font-weight:600;color:#cfcfd6}
+  .trait .meter{height:6px}
+  .trait .meter i{background:linear-gradient(90deg,var(--gold),var(--gold-2))}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(30px);background:var(--gold);color:#111;font-weight:800;padding:.75rem 1.3rem;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .hidden{display:none !important}
+
+  @media (max-width:960px){
+    .wrap{grid-template-columns:1fr}
+    .preview{position:static;order:-1}
+    .stage{max-height:260px}
+    #paddle{max-width:150px}
+  }
+  @media (max-width:620px){
+    .options,.grid2{grid-template-columns:1fr}
+    .card{padding:1.5rem}
+    .bar nav a{margin-left:0;margin-right:1rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= TOP BAR ======================= -->
+<div class="bar">
+  <a class="logo" href="pickleball.html">NNELLY<span>.</span><small>PADDLE LAB</small></a>
+  <nav>
+    <a href="pickleball.html">&larr; Pickleball page</a>
+    <a href="index.html">Home</a>
+    <a href="nnelly.html">NNelly</a>
+  </nav>
+</div>
+
+<div class="wrap">
+
+  <!-- ======================= QUIZ PANEL ======================= -->
+  <main>
+    <!-- Intro -->
+    <section id="intro" class="card slide-in">
+      <p class="eyebrow">Paddle Fit Quiz</p>
+      <h1>Which paddle<br>fits <span style="color:var(--gold)">you?</span></h1>
+      <p class="muted" style="font-size:1.1rem;max-width:36rem">Core thickness, shape, weight, surface, grip size... paddle shopping gets confusing fast. Answer eight quick questions about your game and the Paddle Lab will build your ideal spec, live.</p>
+      <div class="chips">
+        <span class="chip"><b>8</b> questions</span>
+        <span class="chip"><b>~60</b> seconds</span>
+        <span class="chip"><b>6</b> paddle profiles</span>
+        <span class="chip">Keyboard: <b>1&ndash;4</b> to answer</span>
+      </div>
+      <button class="btn" id="startBtn">Start the quiz &rarr;</button>
+    </section>
+
+    <!-- Question -->
+    <section id="quiz" class="card hidden" aria-live="polite">
+      <div class="progress-top"><span id="qCount">Question 1 of 8</span><span id="qPct">0%</span></div>
+      <div class="track"><i id="bar"></i></div>
+      <div id="qBody"></div>
+      <div class="q-nav">
+        <button class="btn ghost" id="backBtn">&larr; Back</button>
+        <span class="kbd">Press <b>1</b>&ndash;<b>4</b> to choose &middot; <b>Backspace</b> to go back</span>
+      </div>
+    </section>
+
+    <!-- Analyzing -->
+    <section id="analyzing" class="card hidden">
+      <div class="analyzing">
+        <p class="eyebrow">Paddle Lab</p>
+        <h2>Building your spec</h2>
+        <div class="scanner"></div>
+        <div class="log" id="log">Reading your swing profile&hellip;</div>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="result" class="card hidden"></section>
+  </main>
+
+  <!-- ======================= LIVE PREVIEW PANEL ======================= -->
+  <aside class="preview">
+    <div class="card">
+      <div class="stage" id="stage">
+        <svg id="paddle" viewBox="0 0 240 420" role="img" aria-label="Live preview of your recommended paddle shape">
+          <defs>
+            <linearGradient id="faceGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop id="stopA" offset="0%" stop-color="#1b1b1f"/>
+              <stop id="stopB" offset="100%" stop-color="#2b2b31"/>
+            </linearGradient>
+            <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="4" height="8" fill="rgba(255,255,255,.035)"/>
+            </pattern>
+            <linearGradient id="gripGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#101012"/><stop offset="50%" stop-color="#2a2a30"/><stop offset="100%" stop-color="#101012"/>
+            </linearGradient>
+          </defs>
+          <!-- Handle -->
+          <g class="handle-g" id="handleG">
+            <path d="M106 300 L134 300 L138 314 L102 314 Z" fill="#202024"/>
+            <rect x="103" y="310" width="34" height="96" rx="8" fill="url(#gripGrad)"/>
+            <g stroke="#3a3a42" stroke-width="2">
+              <line x1="104" y1="326" x2="136" y2="318"/><line x1="104" y1="342" x2="136" y2="334"/>
+              <line x1="104" y1="358" x2="136" y2="350"/><line x1="104" y1="374" x2="136" y2="366"/>
+              <line x1="104" y1="390" x2="136" y2="382"/>
+            </g>
+            <rect x="101" y="398" width="38" height="12" rx="5" id="buttCap" fill="#c9a44c"/>
+          </g>
+          <!-- Face -->
+          <g class="face-g" id="faceG">
+            <rect x="45" y="64" width="150" height="240" rx="38" fill="url(#faceGrad)"/>
+            <rect x="45" y="64" width="150" height="240" rx="38" fill="url(#weave)"/>
+            <path d="M58 250 L182 120" stroke="#c9a44c" stroke-width="5" stroke-linecap="round" id="stripe" opacity=".9"/>
+            <text x="120" y="200" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="40" fill="#ffffff" opacity=".92" id="faceLogo">NN</text>
+            <rect class="edge" id="edge" x="45" y="64" width="150" height="240" rx="38" fill="none" stroke="#c9a44c" stroke-width="7"/>
+          </g>
+        </svg>
+      </div>
+      <div class="lean" id="leanLabel">Your paddle</div>
+      <div class="lean-name" id="leanName">Takes shape as you answer</div>
+      <div class="traits" id="traits"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<!-- ======================= SCRIPT (all in this one file) ======================= -->
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Traits the quiz measures ---------- */
+  var TRAITS = ["power","control","spin","forgiveness","hands","reach"];
+  var TRAIT_LABEL = {power:"Power",control:"Control",spin:"Spin",forgiveness:"Forgiveness",hands:"Hand speed",reach:"Reach"};
+
+  /* ---------- Questions ---------- */
+  var QUESTIONS = [
+    { q:"What's your current level?", hint:"Be honest. The right paddle depends on where your game is today.",
+      options:[
+        {t:"Just getting started", d:"Under 3.0, or brand new", w:{forgiveness:3, control:1}, set:{level:"new"}},
+        {t:"Developing", d:"Around 3.0 to 3.5", w:{control:1.5, forgiveness:1, spin:.5}, set:{level:"dev"}},
+        {t:"Advanced", d:"Around 4.0 to 4.5", w:{spin:1, control:1, power:1}, set:{level:"adv"}},
+        {t:"Elite", d:"5.0 and up", w:{spin:1.5, power:1, hands:1}, set:{level:"elite"}}
+      ]},
+    { q:"How would you describe your style?", hint:"Think about how you win most of your points.",
+      options:[
+        {t:"Patient & precise", d:"Dinks, drops, and resets", w:{control:3, spin:1}},
+        {t:"All-court", d:"A little bit of everything", w:{control:1, power:1, spin:1, hands:1}},
+        {t:"Aggressive", d:"Drives and put-aways", w:{power:3, spin:.5}},
+        {t:"Fast hands", d:"I live for kitchen firefights", w:{hands:3.5, power:.5}}
+      ]},
+    { q:"Singles or doubles?", hint:"Singles rewards reach. Doubles rewards quick hands and touch.",
+      options:[
+        {t:"Mostly doubles", d:"Four players, lots of kitchen play", w:{hands:1.5, control:1}, set:{format:"doubles"}},
+        {t:"Mostly singles", d:"Covering the whole court", w:{reach:5, power:1}, set:{format:"singles"}},
+        {t:"A mix of both", d:"Whatever's on the schedule", w:{reach:1.5, power:.5, control:.5}, set:{format:"mix"}}
+      ]},
+    { q:"When you miss, where does it usually go?", hint:"Your misses say a lot about what your paddle should fix.",
+      options:[
+        {t:"Long or wide", d:"I overhit", w:{control:2.5}},
+        {t:"Into the net", d:"I come up short", w:{power:2.5}},
+        {t:"Off the edge", d:"Mishits and frame shots", w:{forgiveness:3}},
+        {t:"I'm consistent", d:"I just want more spin", w:{spin:3}}
+      ]},
+    { q:"What's your backhand?", hint:"This decides your handle length.",
+      options:[
+        {t:"One-handed", d:"Classic and compact", w:{hands:.5}, set:{handle:"one"}},
+        {t:"Two-handed", d:"Room for both hands, please", w:{reach:1, power:.5}, set:{handle:"two"}},
+        {t:"Depends on the shot", d:"Mostly one, sometimes two", w:{}, set:{handle:"mix"}}
+      ]},
+    { q:"Pick ONE thing you'd want more of.", hint:"If your paddle could give you one upgrade...",
+      options:[
+        {t:"Control", d:"Softer, more accurate touch", w:{control:2.5}},
+        {t:"Power", d:"Faster drives and put-aways", w:{power:2.5}},
+        {t:"Spin", d:"More topspin and dip", w:{spin:2.5}},
+        {t:"A bigger sweet spot", d:"Fewer bad misses", w:{forgiveness:2.5}}
+      ]},
+    { q:"How important is arm comfort?", hint:"Some builds send more vibration into your arm than others.",
+      options:[
+        {t:"Top priority", d:"I want the softest feel possible", w:{forgiveness:2}, set:{comfort:2}},
+        {t:"Nice to have", d:"Comfort matters a little", w:{forgiveness:1}, set:{comfort:1}},
+        {t:"Not a concern", d:"Give me performance", w:{}, set:{comfort:0}}
+      ]},
+    { q:"What's your glove size?", hint:"We use it to estimate grip size. Between sizes? Go smaller; you can always add an overgrip.",
+      options:[
+        {t:"Small", d:"Smaller hands", w:{hands:.5}, set:{grip:'4" (small)'}},
+        {t:"Medium", d:"Average hands", w:{}, set:{grip:'4 1/8" (medium)'}},
+        {t:"Large", d:"Bigger hands", w:{}, set:{grip:'4 1/4" (large)'}},
+        {t:"Extra large", d:"Biggest hands", w:{power:.5}, set:{grip:'4 1/2" (extra large)'}}
+      ]}
+  ];
+
+  /* ---------- Paddle profiles ---------- */
+  var PROFILES = [
+    { id:"control", name:"The Control Specialist", tag:"Soft hands. Surgical drops. Every reset lands.",
+      vec:{power:.2, control:1, spin:.7, forgiveness:.4, hands:.3, reach:.1},
+      shape:'Standard (about 16" x 7.75")', core:"16 mm polymer honeycomb", weight:"Midweight, 7.9 to 8.2 oz",
+      surface:"Raw carbon fiber, textured", feel:"Plush, with long dwell time",
+      ratings:{Power:5, Control:10, Spin:8, Forgiveness:7, "Hand speed":6},
+      dims:{w:150,h:232}, colors:["#18181c","#2c2c33"], edge:"#c9a44c" },
+    { id:"power", name:"The Power Driver", tag:"Heavy drives, fast put-aways, no apologies.",
+      vec:{power:1, control:.15, spin:.5, forgiveness:.1, hands:.3, reach:.2},
+      shape:'Elongated (about 16.5" x 7.5")', core:"14 mm polymer, foam-injected edges", weight:"Mid-heavy, 8.1 to 8.4 oz",
+      surface:"Thermoformed carbon fiber", feel:"Crisp and poppy",
+      ratings:{Power:10, Control:5, Spin:8, Forgiveness:5, "Hand speed":6},
+      dims:{w:136,h:258}, colors:["#0b1430","#1d3a8f"], edge:"#2f6bff" },
+    { id:"hybrid", name:"The All-Court Hybrid", tag:"Soft enough for the kitchen, long enough to drive.",
+      vec:{power:.6, control:.6, spin:.6, forgiveness:.3, hands:.4, reach:.3},
+      shape:'Hybrid (about 16.25" x 7.6")', core:"16 mm polymer honeycomb", weight:"Midweight, 7.9 to 8.2 oz",
+      surface:"Thermoformed raw carbon", feel:"Balanced, with some pop",
+      ratings:{Power:8, Control:8, Spin:8, Forgiveness:7, "Hand speed":7},
+      dims:{w:142,h:246}, colors:["#121c38","#22355f"], edge:"#c9a44c" },
+    { id:"hands", name:"The Fast-Hands Widebody", tag:"Quick at the kitchen. Wins the firefight.",
+      vec:{power:.35, control:.3, spin:.15, forgiveness:.35, hands:1, reach:0},
+      shape:'Widebody (about 15.75" x 8")', core:"14 mm polymer honeycomb", weight:"Light-mid, 7.6 to 7.9 oz",
+      surface:"Raw carbon fiber", feel:"Quick and reactive",
+      ratings:{Power:7, Control:7, Spin:6, Forgiveness:8, "Hand speed":10},
+      dims:{w:160,h:222}, colors:["#2f6bff","#1a46c4"], edge:"#ffffff" },
+    { id:"forgiving", name:"The Forgiving All-Rounder", tag:"Big sweet spot, easy power, faster improvement.",
+      vec:{power:.15, control:.5, spin:.1, forgiveness:1, hands:.25, reach:0},
+      shape:'Widebody (about 15.75" x 8")', core:"16 mm polymer honeycomb", weight:"Midweight, 7.7 to 8.0 oz",
+      surface:"Fiberglass or composite", feel:"Soft and forgiving",
+      ratings:{Power:6, Control:8, Spin:5, Forgiveness:10, "Hand speed":7},
+      dims:{w:162,h:222}, colors:["#e9e6de","#cfcabd"], edge:"#1b1b1f" },
+    { id:"reach", name:"The Singles Reach", tag:"Cover more court. Swing with more leverage.",
+      vec:{power:.5, control:.35, spin:.45, forgiveness:.1, hands:0, reach:1},
+      shape:'Elongated (about 16.5" x 7.4")', core:"16 mm polymer honeycomb", weight:"Mid-heavy, 8.1 to 8.4 oz",
+      surface:"Raw carbon fiber, textured", feel:"Stable, with lots of plow-through",
+      ratings:{Power:9, Control:7, Spin:8, Forgiveness:5, "Hand speed":5},
+      dims:{w:132,h:262}, colors:["#0f0f11","#25252b"], edge:"#c9a44c" }
+  ];
+
+  var WHY = {
+    power:"You like to end points. This build adds pop on drives, counters, and overheads.",
+    control:"Touch is your priority. This build keeps dinks, drops, and resets soft and accurate.",
+    spin:"You want more spin. A textured carbon face helps you shape topspin drives and dipping rolls.",
+    forgiveness:"You value consistency. A wider, more stable sweet spot keeps off-center hits in play.",
+    hands:"You play fast at the kitchen. A compact face swings quickly in hand battles.",
+    reach:"You cover a lot of court. Extra length gives you reach and leverage on the run."
+  };
+
+  /* ---------- State ---------- */
+  var answers = new Array(QUESTIONS.length).fill(null);
+  var current = 0;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var intro=$("intro"), quiz=$("quiz"), analyzing=$("analyzing"), result=$("result");
+
+  /* ---------- Scoring ---------- */
+  function totals(){
+    var t = {}; TRAITS.forEach(function(k){ t[k]=0; });
+    var meta = {level:null, format:null, handle:"mix", comfort:0, grip:'4 1/8" (medium)'};
+    answers.forEach(function(a, qi){
+      if(a===null) return;
+      var o = QUESTIONS[qi].options[a];
+      Object.keys(o.w).forEach(function(k){ t[k]+=o.w[k]; });
+      if(o.set) Object.keys(o.set).forEach(function(k){ meta[k]=o.set[k]; });
+    });
+    return {t:t, meta:meta};
+  }
+  function cosine(t, v){
+    var dot=0, a=0, b=0;
+    TRAITS.forEach(function(k){ dot+=t[k]*v[k]; a+=t[k]*t[k]; b+=v[k]*v[k]; });
+    return (a===0||b===0) ? 0 : dot/(Math.sqrt(a)*Math.sqrt(b));
+  }
+  function ranked(t){
+    return PROFILES.map(function(p){ return {p:p, s:cosine(t,p.vec)}; })
+                   .sort(function(x,y){ return y.s-x.s; });
+  }
+
+  /* ---------- Live preview ---------- */
+  function drawTraits(t){
+    var max = Math.max.apply(null, TRAITS.map(function(k){ return t[k]; })) || 1;
+    $("traits").innerHTML = TRAITS.map(function(k){
+      var pct = Math.round((t[k]/max)*100);
+      return '<div class="trait"><span>'+TRAIT_LABEL[k]+'</span><div class="meter"><i style="width:'+pct+'%"></i></div></div>';
+    }).join("");
+  }
+  function shapePaddle(p, handle){
+    var sx = p ? p.dims.w/150 : 1, sy = p ? p.dims.h/240 : 1;
+    $("faceG").style.transform = "scale("+sx.toFixed(3)+","+sy.toFixed(3)+")";
+    var hs = handle==="two" ? 1.16 : handle==="mix" ? 1.08 : 1;
+    $("handleG").style.transform = "scale(1,"+hs+")";
+    if(p){
+      $("stopA").setAttribute("stop-color", p.colors[0]);
+      $("stopB").setAttribute("stop-color", p.colors[1]);
+      $("edge").setAttribute("stroke", p.edge);
+      $("faceLogo").setAttribute("fill", p.id==="forgiving" ? "#1b1b1f" : "#ffffff");
+      $("stripe").setAttribute("stroke", p.id==="hands" ? "#ffffff" : "#c9a44c");
+      $("buttCap").setAttribute("fill", p.edge==="#ffffff" ? "#c9a44c" : p.edge);
+    }
+  }
+  function updatePreview(){
+    var r = totals(), answered = answers.some(function(a){ return a!==null; });
+    drawTraits(r.t);
+    if(!answered){
+      shapePaddle(null, "one");
+      $("leanLabel").textContent = "Your paddle";
+      $("leanName").textContent = "Takes shape as you answer";
+      return;
+    }
+    var best = ranked(r.t)[0].p;
+    shapePaddle(best, r.meta.handle);
+    $("leanLabel").textContent = "Currently leaning";
+    $("leanName").textContent = best.name;
+  }
+
+  /* ---------- Rendering a question ---------- */
+  function show(el){ [intro,quiz,analyzing,result].forEach(function(s){ s.classList.add("hidden"); }); el.classList.remove("hidden"); el.classList.remove("slide-in"); void el.offsetWidth; el.classList.add("slide-in"); }
+
+  function renderQuestion(){
+    var Q = QUESTIONS[current];
+    $("qCount").textContent = "Question "+(current+1)+" of "+QUESTIONS.length;
+    var pct = Math.round(current/QUESTIONS.length*100);
+    $("qPct").textContent = pct+"%";
+    $("bar").style.width = pct+"%";
+    $("backBtn").disabled = current===0;
+    var html = '<h2>'+Q.q+'</h2><p class="q-hint">'+Q.hint+'</p><div class="options">';
+    Q.options.forEach(function(o,i){
+      var sel = answers[current]===i ? " selected" : "";
+      html += '<button class="opt'+sel+'" data-i="'+i+'"><span class="key">'+(i+1)+'</span><span><span class="t">'+o.t+'</span><span class="d">'+o.d+'</span></span></button>';
+    });
+    html += '</div>';
+    $("qBody").innerHTML = html;
+    $("qBody").classList.remove("slide-in"); void $("qBody").offsetWidth; $("qBody").classList.add("slide-in");
+    Array.prototype.forEach.call(document.querySelectorAll(".opt"), function(b){
+      b.addEventListener("click", function(){ choose(parseInt(b.getAttribute("data-i"),10)); });
+    });
+  }
+
+  var locked = false;
+  function choose(i){
+    if(locked || i>=QUESTIONS[current].options.length) return;
+    locked = true;
+    answers[current] = i;
+    Array.prototype.forEach.call(document.querySelectorAll(".opt"), function(b,bi){ b.classList.toggle("selected", bi===i); });
+    updatePreview();
+    setTimeout(function(){
+      locked = false;
+      if(current < QUESTIONS.length-1){ current++; renderQuestion(); }
+      else { $("bar").style.width="100%"; $("qPct").textContent="100%"; runAnalysis(); }
+    }, 320);
+  }
+
+  function back(){
+    if(current>0){ current--; renderQuestion(); }
+  }
+
+  /* ---------- "Analyzing" moment ---------- */
+  function runAnalysis(){
+    show(analyzing);
+    var lines = ["Reading your swing profile...","Matching core thickness...","Sizing your grip...","Finalizing your spec..."];
+    var n = 0; $("log").textContent = lines[0];
+    var timer = setInterval(function(){
+      n++;
+      if(n<lines.length){ $("log").textContent = lines[n]; }
+      else { clearInterval(timer); renderResult(); }
+    }, 420);
+  }
+
+  /* ---------- Result ---------- */
+  function renderResult(){
+    var r = totals(), rk = ranked(r.t), best = rk[0], second = rk[1], m = r.meta, p = best.p;
+    var match = Math.round(best.s*100), match2 = Math.round(second.s*100);
+
+    var handleTxt = m.handle==="two" ? 'Long handle, 5.5" or more (room for two hands)'
+                  : m.handle==="mix" ? 'About 5.5" (gives you the two-hand option)'
+                  : 'Standard handle, about 5.25"';
+    var core = p.core, weight = p.weight;
+
+    // Personalized "why it fits" bullets: top two traits + context
+    var top = TRAITS.slice().sort(function(a,b){ return r.t[b]-r.t[a]; }).slice(0,2);
+    var why = top.map(function(k){ return WHY[k]; });
+    if(m.format==="singles") why.push("You mostly play singles, so stability and reach on the run matter more than ultra-quick hands.");
+    if(m.format==="doubles") why.push("You mostly play doubles, where most points are decided at the kitchen line.");
+    if(m.level==="new") why.push("As a newer player, a forgiving paddle will help you improve faster than a raw power build.");
+
+    var note = "";
+    if(m.comfort===2){
+      if(core.indexOf("14 mm")===0){ core = "16 mm polymer honeycomb (comfort pick)"; }
+      note = '<div class="note"><b>Comfort tip:</b> stick with a 16 mm core and a midweight build. Thicker cores soften vibration, and ultra-light paddles tend to send more shock into your arm.</div>';
+    }
+
+    var ratingsHTML = Object.keys(p.ratings).map(function(k){
+      return '<div class="rating"><div class="row"><span>'+k+'</span><span>'+p.ratings[k]+'/10</span></div><div class="meter"><i data-w="'+(p.ratings[k]*10)+'"></i></div></div>';
+    }).join("");
+
+    result.innerHTML =
+      '<div class="result-head"><div><p class="eyebrow">Your match</p><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)">'+p.name+'</h1></div><span class="match">'+match+'% match</span></div>'+
+      '<p class="tagline">'+p.tag+'</p>'+
+      '<div class="grid2"><div><table class="spec">'+
+        '<tr><th>Shape</th><td>'+p.shape+'</td></tr>'+
+        '<tr><th>Core</th><td>'+core+'</td></tr>'+
+        '<tr><th>Weight</th><td>'+weight+'</td></tr>'+
+        '<tr><th>Surface</th><td>'+p.surface+'</td></tr>'+
+        '<tr><th>Feel</th><td>'+p.feel+'</td></tr>'+
+        '<tr><th>Grip size</th><td>'+m.grip+'</td></tr>'+
+        '<tr><th>Handle</th><td>'+handleTxt+'</td></tr>'+
+      '</table></div><div>'+ratingsHTML+'</div></div>'+
+      note+
+      '<div class="why"><h3>Why it fits you</h3><ul>'+why.map(function(w){ return "<li>"+w+"</li>"; }).join("")+'</ul></div>'+
+      '<p class="runner">Runner-up: <b>'+second.p.name+'</b> ('+match2+'% match). Worth a demo if you are between styles.</p>'+
+      '<div class="actions">'+
+        '<button class="btn gold" id="copyBtn">Copy my spec</button>'+
+        '<button class="btn ghost" id="retakeBtn">Retake quiz</button>'+
+        '<a class="btn ghost" href="pickleball.html">Back to my pickleball page</a>'+
+      '</div>'+
+      '<p class="fine">Tip: demo two or three paddles in this range before you buy; feel matters as much as numbers. Specs are general guidelines, and every brand measures a little differently.</p>';
+
+    show(result);
+    shapePaddle(p, m.handle);
+    $("leanLabel").textContent = "Your match";
+    $("leanName").textContent = p.name;
+    var stage = $("stage"); stage.classList.remove("glow"); void stage.offsetWidth; stage.classList.add("glow");
+    setTimeout(function(){
+      Array.prototype.forEach.call(result.querySelectorAll(".meter i"), function(i){ i.style.width = i.getAttribute("data-w")+"%"; });
+    }, 60);
+
+    var specText = "My NNelly Paddle Lab match: "+p.name+" ("+match+"% match)\n"+
+      "Shape: "+p.shape+"\nCore: "+core+"\nWeight: "+weight+"\nSurface: "+p.surface+
+      "\nGrip size: "+m.grip+"\nHandle: "+handleTxt+"\nFind yours: "+location.href;
+    $("copyBtn").addEventListener("click", function(){ copy(specText); });
+    $("retakeBtn").addEventListener("click", restart);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* ---------- Copy to clipboard (with fallback) ---------- */
+  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 1800); }
+  function copy(text){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ toast("Spec copied!"); }, function(){ fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("Spec copied!"); }catch(e){ toast("Copy not supported here"); }
+    document.body.removeChild(ta);
+  }
+
+  function restart(){
+    answers = new Array(QUESTIONS.length).fill(null); current = 0;
+    updatePreview(); show(quiz); renderQuestion();
+  }
+
+  /* ---------- Events ---------- */
+  $("startBtn").addEventListener("click", function(){ show(quiz); renderQuestion(); });
+  $("backBtn").addEventListener("click", back);
+  document.addEventListener("keydown", function(e){
+    if(quiz.classList.contains("hidden")) return;
+    if(e.key>="1" && e.key<="4"){ choose(parseInt(e.key,10)-1); }
+    else if(e.key==="Backspace"){ e.preventDefault(); back(); }
+  });
+
+  updatePreview();
+
+  // Expose scoring for testing in the console (harmless)
+  window.PaddleLab = {QUESTIONS:QUESTIONS, PROFILES:PROFILES, ranked:ranked, cosine:cosine, TRAITS:TRAITS};
+})();
+</script>
+</body>
+</html>

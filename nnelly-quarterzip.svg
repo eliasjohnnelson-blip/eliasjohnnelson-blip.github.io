@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="NNelly Third-Shot Quarter-Zip in court blue">
+  <path d="M166 74 L168 50 L232 50 L234 74 L300 94 Q328 106 336 140 L370 318 Q372 326 364 328 L340 334 Q332 336 330 328 L300 196 L300 340 Q300 348 292 348 L108 348 Q100 348 100 340 L100 196 L70 328 Q68 336 60 334 L36 328 Q28 326 30 318 L64 140 Q72 106 100 94 Z" fill="#1f3f8f"/>
+  <path d="M168 50 L232 50 L234 74 L166 74 Z" fill="#17306e"/>
+  <line x1="200" y1="50" x2="200" y2="160" stroke="#c9a44c" stroke-width="4" stroke-linecap="round"/>
+  <rect x="194" y="150" width="12" height="22" rx="3" fill="#c9a44c"/>
+  <path d="M100 196 L100 340 M300 196 L300 340" stroke="#17306e" stroke-width="2"/>
+  <text x="252" y="132" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="18" fill="#ffffff" opacity=".9">NN</text>
+</svg>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickleball | Eli Nelson</title>
+  <meta name="description" content="Why I love pickleball: the rules, the numbers, and my game. A from-scratch page by Eli Nelson.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CUSTOM CSS 2: my from-scratch stylesheet -->
+  <link rel="stylesheet" href="css/scratch.css">
+
+  <!-- Tableau Embedding API (for the live, interactive viz below) -->
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+
+  <!-- ===================== DIV 1: TOP BAR / NAVIGATION ===================== -->
+  <div class="topbar">
+    <a class="logo" href="index.html">ELI NELSON<span>.</span></a>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="resume.html">Résumé</a>
+      <a href="nnelly.html">NNelly</a>
+      <a href="paddle-quiz.html">Paddle Quiz</a>
+    </div>
+  </div>
+
+  <!-- ===================== DIV 2: HERO ===================== -->
+  <div class="hero" id="top">
+    <div class="hero-text">
+      <p class="kicker">A page about the sport I love</p>
+      <h1>Pickle<span class="blue">ball</span>.</h1>
+      <p class="intro">It's my job, my team, and the reason I'm building a brand. Pickleball is fast, social, and wildly strategic, and once it clicks, you can't put the paddle down.</p>
+      <div class="buttons">
+        <a class="btn" href="paddle-quiz.html">Take my Paddle Fit Quiz</a>
+        <a class="btn btn-ghost" href="#rules">Learn the rules &darr;</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="images/eli-pickleball.jpg" alt="Eli Nelson stretching for an overhead shot on an indoor pickleball court">
+    </div>
+  </div>
+
+  <!-- ===================== DIV 3: ON-PAGE ANCHOR NAVIGATION ===================== -->
+  <div class="toc">
+    <strong>On this page</strong>
+    <a href="#why">Why pickleball</a>
+    <a href="#rules">How to play</a>
+    <a href="#my-game">My game</a>
+    <a href="#data">By the numbers</a>
+    <a href="#off-court">Off the court</a>
+  </div>
+
+  <!-- ===================== DIV 4: WHY PICKLEBALL ===================== -->
+  <div class="section" id="why">
+    <h2>Why <span class="gold">pickleball?</span></h2>
+    <p class="lead">Anyone can learn to play in an afternoon, but it takes years to master the soft game, the hand speed, and the strategy. That mix of easy to start and hard to master is why it's the fastest-growing sport in America.</p>
+    <div class="stats">
+      <div class="stat">
+        <div class="num">24.3<small>M</small></div>
+        <p>Americans played pickleball in 2025.</p>
+      </div>
+      <div class="stat">
+        <div class="num">+479<small>%</small></div>
+        <p>Growth in U.S. participation from 2020 to 2025.</p>
+      </div>
+      <div class="stat">
+        <div class="num">20&times;44<small>FT</small></div>
+        <p>Court size. About four pickleball courts fit in the space of one tennis court.</p>
+      </div>
+    </div>
+    <p class="source">Participation figures: Sports &amp; Fitness Industry Association (SFIA), Topline Participation Report.</p>
+  </div>
+
+  <!-- ===================== DIV 5: HOW TO PLAY (ordered list with nested unordered lists) ===================== -->
+  <div class="section section-alt" id="rules">
+    <div class="two-col">
+      <div>
+        <h2>How to play in <span class="gold">five steps</span></h2>
+        <p class="lead">The basics of a doubles game, from the serve to calling the score.</p>
+        <ol class="steps">
+          <li>Serve underhand and diagonally
+            <ul>
+              <li>Hit the ball below your waist with an upward swing.</li>
+              <li>Keep at least one foot behind the baseline.</li>
+              <li>The serve has to clear the kitchen and land in the opposite service court.</li>
+            </ul>
+          </li>
+          <li>Let it bounce (twice)
+            <ul>
+              <li>The return of serve must bounce.</li>
+              <li>The serving team's next shot (the "third shot") must bounce too.</li>
+              <li>After that, volleys are fair game.</li>
+            </ul>
+          </li>
+          <li>Respect the kitchen
+            <ul>
+              <li>The kitchen is the 7-foot non-volley zone on each side of the net.</li>
+              <li>You can't volley while standing in it or touching its line.</li>
+              <li>You can step in to play a ball that has already bounced.</li>
+            </ul>
+          </li>
+          <li>Call the score with three numbers
+            <ul>
+              <li>Serving team's score, receiving team's score, then server number (1 or 2).</li>
+              <li>Example: "4&ndash;2&ndash;1" means you have 4, they have 2, and you're the first server.</li>
+            </ul>
+          </li>
+          <li>Win by two
+            <ul>
+              <li>Most games go to 11 points.</li>
+              <li>Only the serving team can score (in traditional side-out scoring).</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div class="court-box">
+        <h3>The court</h3>
+        <svg viewBox="0 0 480 250" role="img" aria-label="Diagram of a pickleball court showing the kitchen on both sides of the net and a diagonal serve">
+          <rect x="20" y="20" width="440" height="200" fill="#2f6bff" stroke="#ffffff" stroke-width="3"/>
+          <rect x="170" y="20" width="70" height="200" fill="#1c3f9e"/>
+          <rect x="240" y="20" width="70" height="200" fill="#1c3f9e"/>
+          <line x1="170" y1="20" x2="170" y2="220" stroke="#ffffff" stroke-width="3"/>
+          <line x1="310" y1="20" x2="310" y2="220" stroke="#ffffff" stroke-width="3"/>
+          <line x1="20" y1="120" x2="170" y2="120" stroke="#ffffff" stroke-width="3"/>
+          <line x1="310" y1="120" x2="460" y2="120" stroke="#ffffff" stroke-width="3"/>
+          <rect x="20" y="20" width="440" height="200" fill="none" stroke="#ffffff" stroke-width="3"/>
+          <line x1="240" y1="8" x2="240" y2="232" stroke="#d4af37" stroke-width="5" stroke-dasharray="6 4"/>
+          <text x="205" y="125" fill="#ffffff" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 205 125)">KITCHEN</text>
+          <text x="275" y="125" fill="#ffffff" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(90 275 125)">KITCHEN</text>
+          <text x="240" y="246" fill="#d4af37" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">NET</text>
+          <path d="M440 175 Q300 40 95 68" fill="none" stroke="#d4af37" stroke-width="3" stroke-dasharray="7 5"/>
+          <circle cx="440" cy="175" r="6" fill="#d4af37"/>
+          <path d="M95 68 l12 -8 l-2 14 z" fill="#d4af37"/>
+          <text x="395" y="205" fill="#ffffff" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Serve</text>
+          <text x="95" y="96" fill="#ffffff" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Lands here</text>
+        </svg>
+        <p class="caption">20 ft wide &times; 44 ft long. The darker zones are the kitchen. The serve travels diagonally and must land past it.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DIV 6: MY GAME + LINK TO WEB APP ===================== -->
+  <div class="section" id="my-game">
+    <div class="two-col">
+      <div>
+        <h2>My <span class="gold">game</span></h2>
+        <p class="lead">Pickleball went from something I played for fun to a big part of my life, on the court and in my career.</p>
+        <ul class="checks">
+          <li>5.0-rated player</li>
+          <li>One of the captains of BYU's extramural pickleball team</li>
+          <li>Sales Representative at Club Pickleball USA in Orem</li>
+          <li>Founder of <a href="nnelly.html">NNelly</a>, a pickleball apparel brand in development</li>
+          <li>Former captain of my high school and club volleyball teams, so I'm used to playing at the net</li>
+        </ul>
+      </div>
+      <div class="app-card">
+        <p class="kicker gold" style="text-transform:uppercase; letter-spacing:.18em; font-size:.78rem; font-weight:700;">Web app</p>
+        <h3>Which paddle fits you?</h3>
+        <p>Paddle shopping is confusing: core thickness, shape, weight, grip size. I built a quiz that turns eight questions about your game into a full paddle spec sheet.</p>
+        <a class="btn" href="paddle-quiz.html">Launch the Paddle Fit Quiz &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DIV 7: LIVE TABLEAU VIZ ===================== -->
+  <div class="section section-alt" id="data">
+    <h2>Sports <span class="gold">by the numbers</span></h2>
+    <p class="lead">I like the business side of sports as much as playing them. This live Tableau dashboard looks at the ages of Olympic athletes across different sports. Hover, click, and explore.</p>
+    <div class="tableau-wrap">
+      <tableau-viz id="tableauViz"
+        src="https://public.tableau.com/views/olympic_ages/TheAgeofOlympians"
+        toolbar="bottom"
+        hide-tabs>
+      </tableau-viz>
+    </div>
+    <p class="caption">"The Age of Olympians" by Will Sutton on Tableau Public. <a href="https://public.tableau.com/app/profile/wjsutton/viz/olympic_ages/TheAgeofOlympians" target="_blank" rel="noopener">Open the full viz &#8599;</a></p>
+  </div>
+
+  <!-- ===================== DIV 8: OFF THE COURT (image + YouTube) ===================== -->
+  <div class="section" id="off-court">
+    <h2>Off the <span class="gold">court</span></h2>
+    <div class="two-col">
+      <div class="offcourt-photo">
+        <img src="images/eli-climbing.jpg" alt="Eli Nelson smiling on a canyon trail with a climbing rope over his shoulders">
+        <p class="caption">Off the court, on the rock.</p>
+      </div>
+      <div>
+        <p class="lead">From 2024 to 2026 I served a full-time mission in Korea, which is where I learned to speak Korean. When I'm not playing, you can usually find me outdoors.</p>
+        <h3>Video pick</h3>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/M2E15hToLqo"
+            title="ILLIT - Cherish My Love (cover by Emma King)"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+        </div>
+        <p class="caption">ILLIT, "Cherish My Love," covered by Emma King. <a href="https://www.youtube.com/watch?v=M2E15hToLqo" target="_blank" rel="noopener">Watch on YouTube &#8599;</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DIV 9: FOOTER ===================== -->
+  <div class="footer">
+    <a class="back-top" href="#top">&uarr; Back to top</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="resume.html">Résumé</a>
+      <a href="nnelly.html">NNelly</a>
+      <a href="paddle-quiz.html">Paddle Quiz</a>
+    </nav>
+    <p>&copy; 2026 Eli Nelson &middot; Built from scratch with HTML &amp; CSS.</p>
+  </div>
+
+</body>
+</html>
